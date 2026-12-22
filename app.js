@@ -16,6 +16,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 function pairSvg(p) {
   const [w, h] = p.face_size, top = 22, gap = 46, y2 = top + h + gap;
   const cy = (b) => top + (b[1] + b[3]) / 2;
+  const nev = p.kind === "nev", ink = nev ? "#14181c" : "#fff", face = nev ? "url(#nev)" : "#0f4aa3";   // 绿牌黑字，蓝牌白字
   let chars = "", marks = "";
   p.chars.forEach((c, k) => {
     const [x0, y0, x1, y1] = c.box, cx = (x0 + x1) / 2;
@@ -26,16 +27,17 @@ function pairSvg(p) {
         <text class="cap" x="${cx}" y="${y2 - 14}" text-anchor="middle" style="fill:#d3222a;font-weight:600">第 ${k + 1} 位</text>`;
     } else if (c.char) {
       const han = /[^\x00-\x7f]/.test(c.char);
-      chars += `<text x="${cx}" y="${cy(c.box) + (han ? 17 : 35)}" font-size="${han ? 47 : 98}" text-anchor="middle" fill="#fff"
+      chars += `<text x="${cx}" y="${cy(c.box) + (han ? 17 : 35)}" font-size="${han ? 47 : 98}" text-anchor="middle" fill="${ink}"
         ${/[A-HJ-Z02-9]/.test(c.char) ? `textLength="${x1 - x0 - 1}" lengthAdjust="spacingAndGlyphs"` : ""}>${esc(c.char)}</text>`;
     }
   });
   const label = `识别号牌 ${p.chars.map((c) => (c.flagged ? "？" : c.char)).join("")}`;
   return `<svg class="pair" viewBox="0 0 ${w} ${y2 + h + 4}" role="img" aria-label="${esc(label)}">
     <text class="cap" x="0" y="12">识别号码</text>
-    <rect x="0" y="${top}" width="${w}" height="${h}" rx="9" fill="#0f4aa3"/>
-    <rect x="4" y="${top + 4}" width="${w - 8}" height="${h - 8}" rx="6" fill="none" stroke="#fff" stroke-width="2"/>
-    <circle cx="${(p.chars[1].box[2] + p.chars[2].box[0]) / 2}" cy="${top + h / 2}" r="5" fill="#fff"/>${chars}
+    ${nev ? `<defs><linearGradient id="nev" x2="0" y2="1"><stop offset="0" stop-color="#eef7f1"/><stop offset="1" stop-color="#5fc48c"/></linearGradient></defs>` : ""}
+    <rect x="0" y="${top}" width="${w}" height="${h}" rx="9" fill="${face}"/>
+    <rect x="4" y="${top + 4}" width="${w - 8}" height="${h - 8}" rx="6" fill="none" stroke="${ink}" stroke-width="2"/>
+    ${nev ? "" : `<circle cx="${(p.chars[1].box[2] + p.chars[2].box[0]) / 2}" cy="${top + h / 2}" r="5" fill="#fff"/>`}${chars}
     <text class="cap" x="0" y="${y2 - 10}">红外牌面</text>
     <image href="${p.face}" x="0" y="${y2}" width="${w}" height="${h}" preserveAspectRatio="none"/>${marks}</svg>`;
 }
@@ -61,6 +63,10 @@ function setPhoto(src) {
   photoUrl = src.startsWith("blob:") ? src : null;
   $("photo").src = src;
 }
+// 取景框跟随画面比例（MV-CS050-60GM 为 2448×2048，合成示例为 16:9）
+$("photo").addEventListener("load", (e) => {
+  $("screen").style.aspectRatio = `${e.target.naturalWidth} / ${e.target.naturalHeight}`;
+});
 
 function drawBoxes(r) {
   const [w, h] = r.size, svg = $("overlay");
