@@ -94,6 +94,15 @@ function notice(title, detail = "") {
 
 /* ---------------- 与演示程序通信 ---------------- */
 class ApiError extends Error {}
+
+// Chrome 访问本机需要用户允许；拒绝过一次后不会再询问，要告诉使用者去哪里改
+async function deniedByBrowser() {
+  for (const name of ["loopback-network", "local-network-access"]) {
+    try { if ((await navigator.permissions.query({ name })).state === "denied") return true; } catch { /* 浏览器没有这项权限 */ }
+  }
+  return false;
+}
+
 async function api(path, opt = {}) {
   const res = await fetch(API + path, { cache: "no-store", ...opt });
   if (!res.ok) {
@@ -120,6 +129,8 @@ function lost(e) {
   const cmd = "在连着相机的电脑上运行 <code>python server.py</code>，再点“连接相机”。";
   notice("没有连上本机的演示程序。", servedLocally ? "演示程序可能已经关闭，请重新启动后刷新页面。"
     : `${cmd}如果浏览器询问是否允许访问本机设备，请选择允许。Safari 不支持这种连接，请直接打开 <a href="http://127.0.0.1:7870/">http://127.0.0.1:7870</a>。`);
+  if (!servedLocally) deniedByBrowser().then((no) => no && !connected && notice("浏览器没有允许本页访问本机设备。",
+    `点地址栏左侧的图标，把访问本机设备（本地网络）改为允许，然后刷新页面。也可以直接打开 <a href="http://127.0.0.1:7870/">http://127.0.0.1:7870</a>。`));
 }
 
 async function connect() {
