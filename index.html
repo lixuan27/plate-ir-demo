@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>车牌红外防伪检测</title>
+<meta name="description" content="用一台红外相机拍下车牌，当场指出哪一位字符被贴片或胶条改过。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect y='13' width='44' height='18' rx='3' fill='%230f4aa3'/%3E%3Crect x='25' y='16' width='8' height='12' fill='%23d3222a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>车牌红外防伪检测</h1>
+  <p class="cam" id="cam" data-state="off" role="status"><i></i><span id="camText">相机未连接</span></p>
+</header>
+
+<main>
+  <section class="console" aria-label="拍照与检测">
+    <div class="view">
+      <div class="screen" id="screen">
+        <img id="photo" alt="红外画面">
+        <svg id="overlay" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <span class="tag" id="tag"></span>
+        <p class="screen-msg" id="screenMsg" hidden></p>
+      </div>
+      <div class="controls">
+        <button class="shutter" id="main" type="button">连接相机</button>
+        <button class="plain" id="live" type="button" hidden>回到实时画面</button>
+        <label class="plain" id="uploadLabel" hidden>检测已有的红外图<input id="upload" type="file" accept="image/*,.bmp"></label>
+        <div class="samples" id="samples" role="group" aria-label="合成示例"></div>
+      </div>
+      <div class="notice" id="notice" role="alert" hidden></div>
+    </div>
+    <div class="outcome" id="outcome" aria-live="polite"></div>
+  </section>
+
+  <section class="about">
+    <div>
+      <h2>红外下，贴上去的字符露出原形</h2>
+      <p>号牌的字符和底膜都会反射红外光，而且字符更亮。贴片、胶条在肉眼看来和号牌一样，在红外画面里却没有应有的反光字形，或者明显比牌底暗。</p>
+      <p>系统先定位并拉正车牌，再按标准号牌的字符位置逐位检查，指出是第几位有问题。目前只用一台红外相机，适用于蓝底小型汽车号牌；红外画面没有颜色，无法区分蓝牌和绿牌。</p>
+    </div>
+    <div>
+      <h2>现场使用</h2>
+      <ol>
+        <li>用网线把红外相机 MV-CU020-19GM 接到电脑，装好海康 MVS，并关闭 MVS 客户端。</li>
+        <li>在这台电脑上启动演示程序：<code>python server.py</code></li>
+        <li>用 Chrome 或 Edge 打开本页，点“连接相机”。浏览器询问是否允许访问本机设备时，选择允许。</li>
+        <li>把车牌放到画面里，点“拍照并检测”，或按空格键。</li>
+      </ol>
+      <p class="fine">拍照和检测都在这台电脑上完成，图像不会上传到网上。演示程序只提供给项目成员。没有外网时，直接打开 <a href="http://127.0.0.1:7870/">http://127.0.0.1:7870</a>，页面相同。</p>
+    </div>
+  </section>
+</main>
+<script src="assets/samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
